@@ -10,7 +10,8 @@ sem backend.
 
 ## Funcionalidades
 
-- Lista de pedidos com **busca** (nº do pedido, cliente, país), **filtro por status** e contador
+- Lista de pedidos com **busca tolerante enquanto você digita** (número, cliente, contato, cidade ou país; ignora
+  maiúsculas e acentos, aceita partes de palavras e nomes de país em português), **filtro por status** e contador
 - **Status calculado**: *Pendente*, *Enviado* ou *Enviado com atraso* (envio depois do prazo), com cor na linha
 - **Detalhe** em `ObjectPageLayout`: cabeçalho com total, vendedor e transportadora, e seções de
   itens, entrega e cliente (âncoras)

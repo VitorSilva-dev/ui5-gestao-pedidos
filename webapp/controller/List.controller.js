@@ -3,13 +3,13 @@ sap.ui.define(
     "sap/ui/core/mvc/Controller",
     "sap/ui/model/json/JSONModel",
     "sap/ui/model/Filter",
-    "sap/ui/model/FilterOperator",
     "sap/ui/core/Theming",
     "sap/m/MessageBox",
     "../model/formatter",
+    "../model/search",
     "../localService/mockserver",
   ],
-  (Controller, JSONModel, Filter, FilterOperator, Theming, MessageBox, formatter, mockserver) => {
+  (Controller, JSONModel, Filter, Theming, MessageBox, formatter, search, mockserver) => {
     "use strict";
 
     return Controller.extend("vitorsantos.pedidos.controller.List", {
@@ -24,8 +24,34 @@ sap.ui.define(
 
       // ---------- Busca e filtros ----------
       onSearch(event) {
+        clearTimeout(this._typingTimer);
         this._query = (event.getParameter("query") || "").trim();
         this._applyFilters();
+      },
+
+      // Filtra enquanto a pessoa digita, com uma pequena espera para não filtrar a cada tecla
+      onLiveSearch(event) {
+        const query = (event.getParameter("newValue") || "").trim();
+        clearTimeout(this._typingTimer);
+        this._typingTimer = setTimeout(() => {
+          this._query = query;
+          this._applyFilters();
+        }, 200);
+      },
+
+      // Valores pesquisáveis de um pedido: número, cliente (código, nome, contato) e entrega
+      _searchableValues(order) {
+        const ref = order.Customer?.__ref;
+        const customer = ref ? this.getView().getModel().getProperty(`/${ref}`) : null;
+        return [
+          order.OrderID,
+          order.CustomerID,
+          customer?.CompanyName,
+          customer?.ContactName,
+          order.ShipName,
+          order.ShipCity,
+          order.ShipCountry,
+        ];
       },
 
       onStatusChange(event) {
@@ -37,14 +63,9 @@ sap.ui.define(
         const filters = [];
 
         if (this._query) {
-          const textFilters = [
-            new Filter("ShipName", FilterOperator.Contains, this._query),
-            new Filter("ShipCountry", FilterOperator.Contains, this._query),
-          ];
-          if (/^\d+$/.test(this._query)) {
-            textFilters.push(new Filter("OrderID", FilterOperator.EQ, Number(this._query)));
-          }
-          filters.push(new Filter({ filters: textFilters, and: false }));
+          // path "" entrega o pedido inteiro para a função de teste (operationMode "Client")
+          const matches = search.matcher(this._query);
+          filters.push(new Filter({ path: "", test: (order) => matches(this._searchableValues(order)) }));
         }
 
         // operationMode "Client": filtros com função de teste rodam no navegador

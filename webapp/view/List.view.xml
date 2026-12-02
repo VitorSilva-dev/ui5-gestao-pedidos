@@ -38,6 +38,7 @@
             width="22rem"
             placeholder="{i18n>searchPlaceholder}"
             search=".onSearch"
+            liveChange=".onLiveSearch"
             class="sapUiSmallMarginEnd sapUiTinyMarginBottom" />
           <SegmentedButton
             id="statusFilter"
