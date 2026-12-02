@@ -1,0 +1,196 @@
+<mvc:View
+  controllerName="vitorsantos.pedidos.controller.Create"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:f="sap.f"
+  xmlns:form="sap.ui.layout.form"
+  xmlns:core="sap.ui.core">
+  <f:DynamicPage id="createPage" showFooter="true" toggleHeaderOnTitleClick="false">
+    <f:title>
+      <f:DynamicPageTitle>
+        <f:heading>
+          <Title text="{i18n>createTitle}" level="H2" />
+        </f:heading>
+        <f:expandedContent>
+          <Text text="{i18n>createSubtitle}" />
+        </f:expandedContent>
+        <f:navigationActions>
+          <OverflowToolbarButton
+            type="Transparent"
+            icon="{= ${appView>/fullScreen} ? 'sap-icon://exit-full-screen' : 'sap-icon://full-screen' }"
+            tooltip="{= ${appView>/fullScreen} ? ${i18n>exitFullScreen} : ${i18n>fullScreen} }"
+            visible="{= !${device>/system/phone} }"
+            press=".onToggleFullScreen" />
+          <OverflowToolbarButton type="Transparent" icon="sap-icon://decline" tooltip="{i18n>close}" press=".onCancel" />
+        </f:navigationActions>
+      </f:DynamicPageTitle>
+    </f:title>
+
+    <f:content>
+      <VBox>
+        <MessageStrip
+          text="{newOrder>/errorSummary}"
+          type="Error"
+          showIcon="true"
+          visible="{= !!${newOrder>/errorSummary} }"
+          class="sapUiSmallMarginBottom" />
+
+        <!-- Dados do pedido -->
+        <form:SimpleForm
+          title="{i18n>sectionOrderData}"
+          editable="true"
+          layout="ColumnLayout"
+          columnsM="2"
+          columnsL="2"
+          columnsXL="2">
+          <form:content>
+            <Label text="{i18n>customer}" required="true" labelFor="customer" />
+            <ComboBox
+              id="customer"
+              placeholder="{i18n>customerPlaceholder}"
+              showSecondaryValues="true"
+              filterSecondaryValues="true"
+              selectedKey="{newOrder>/CustomerID}"
+              selectionChange=".onCustomerChange"
+              valueState="{= ${newOrder>/errors/CustomerID} ? 'Error' : 'None' }"
+              valueStateText="{newOrder>/errors/CustomerID}"
+              items="{ path: '/Customers', sorter: { path: 'CompanyName' }, length: 200 }">
+              <core:ListItem key="{CustomerID}" text="{CompanyName}" additionalText="{Country}" />
+            </ComboBox>
+
+            <Label text="{i18n>seller}" required="true" labelFor="employee" />
+            <Select
+              id="employee"
+              forceSelection="false"
+              selectedKey="{newOrder>/EmployeeID}"
+              change=".onFieldChange"
+              valueState="{= ${newOrder>/errors/EmployeeID} ? 'Error' : 'None' }"
+              valueStateText="{newOrder>/errors/EmployeeID}"
+              items="{ path: '/Employees', sorter: { path: 'FirstName' } }">
+              <core:Item key="{EmployeeID}" text="{FirstName} {LastName}" />
+            </Select>
+
+            <Label text="{i18n>shipper}" required="true" labelFor="shipper" />
+            <Select
+              id="shipper"
+              forceSelection="false"
+              selectedKey="{newOrder>/ShipVia}"
+              change=".onFieldChange"
+              valueState="{= ${newOrder>/errors/ShipVia} ? 'Error' : 'None' }"
+              valueStateText="{newOrder>/errors/ShipVia}"
+              items="{ path: '/Shippers' }">
+              <core:Item key="{ShipperID}" text="{CompanyName}" />
+            </Select>
+
+            <Label text="{i18n>orderDate}" required="true" labelFor="orderDate" />
+            <DatePicker
+              id="orderDate"
+              value="{ path: 'newOrder>/OrderDate', type: 'sap.ui.model.type.Date', formatOptions: { style: 'medium' } }"
+              change=".onFieldChange"
+              valueState="{= ${newOrder>/errors/OrderDate} ? 'Error' : 'None' }"
+              valueStateText="{newOrder>/errors/OrderDate}" />
+
+            <Label text="{i18n>requiredDate}" required="true" labelFor="requiredDate" />
+            <DatePicker
+              id="requiredDate"
+              value="{ path: 'newOrder>/RequiredDate', type: 'sap.ui.model.type.Date', formatOptions: { style: 'medium' } }"
+              change=".onFieldChange"
+              valueState="{= ${newOrder>/errors/RequiredDate} ? 'Error' : 'None' }"
+              valueStateText="{newOrder>/errors/RequiredDate}" />
+
+            <Label text="{i18n>freight} (USD)" labelFor="freight" />
+            <StepInput
+              id="freight"
+              value="{newOrder>/Freight}"
+              min="0"
+              step="5"
+              displayValuePrecision="2"
+              change=".onFieldChange"
+              valueState="{= ${newOrder>/errors/Freight} ? 'Error' : 'None' }"
+              valueStateText="{newOrder>/errors/Freight}" />
+          </form:content>
+        </form:SimpleForm>
+
+        <!-- Endereço de entrega (preenchido a partir do cliente) -->
+        <form:SimpleForm
+          title="{i18n>sectionShipping}"
+          editable="true"
+          layout="ColumnLayout"
+          columnsM="2"
+          columnsL="2"
+          columnsXL="2">
+          <form:content>
+            <Label text="{i18n>shipName}" />
+            <Input value="{newOrder>/ShipName}" maxLength="40" />
+            <Label text="{i18n>shipAddress}" />
+            <Input value="{newOrder>/ShipAddress}" maxLength="60" />
+            <Label text="{i18n>shipCity}" />
+            <Input value="{newOrder>/ShipCity}" maxLength="15" />
+            <Label text="{i18n>shipPostalCode}" />
+            <Input value="{newOrder>/ShipPostalCode}" maxLength="10" />
+            <Label text="{i18n>shipCountry}" />
+            <Input value="{newOrder>/ShipCountry}" maxLength="15" />
+          </form:content>
+        </form:SimpleForm>
+
+        <!-- Itens -->
+        <Table
+          id="itemsTable"
+          class="sapUiSmallMarginTop"
+          items="{newOrder>/items}"
+          noDataText="{i18n>noItems}">
+          <headerToolbar>
+            <OverflowToolbar>
+              <Title text="{ path: 'newOrder>/items', formatter: '.itemsTitle' }" level="H3" />
+              <ToolbarSpacer />
+              <Button id="addItem" text="{i18n>addItem}" icon="sap-icon://add" press=".onAddItem" />
+            </OverflowToolbar>
+          </headerToolbar>
+          <columns>
+            <Column><Text text="{i18n>colProduct}" /></Column>
+            <Column hAlign="End" width="6rem" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colUnitPrice}" /></Column>
+            <Column hAlign="Center" width="7.5rem"><Text text="{i18n>colQuantity}" /></Column>
+            <Column hAlign="Center" width="7.5rem" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>discountPct}" /></Column>
+            <Column hAlign="End" width="6.5rem"><Text text="{i18n>colSubtotal}" /></Column>
+            <Column hAlign="End" width="3rem" />
+          </columns>
+          <items>
+            <ColumnListItem vAlign="Middle">
+              <cells>
+                <ComboBox
+                  width="100%"
+                  placeholder="{i18n>productPlaceholder}"
+                  showSecondaryValues="true"
+                  selectedKey="{newOrder>ProductID}"
+                  selectionChange=".onProductChange"
+                  valueState="{= ${newOrder>error} ? 'Error' : 'None' }"
+                  valueStateText="{newOrder>error}"
+                  items="{ path: '/Products', sorter: { path: 'ProductName' }, length: 200, templateShareable: false }">
+                  <core:ListItem key="{ProductID}" text="{ProductName}" additionalText="{QuantityPerUnit}" />
+                </ComboBox>
+                <ObjectNumber number="{ path: 'newOrder>UnitPrice', formatter: '.formatter.amount' }" unit="{= ${newOrder>UnitPrice} ? 'USD' : '' }" />
+                <StepInput value="{newOrder>Quantity}" min="1" max="999" width="100%" change=".recalculate" />
+                <StepInput value="{newOrder>DiscountPct}" min="0" max="25" step="5" width="100%" change=".recalculate" />
+                <ObjectNumber
+                  emphasized="true"
+                  unit="{= ${newOrder>UnitPrice} ? 'USD' : '' }"
+                  number="{ parts: ['newOrder>UnitPrice', 'newOrder>Quantity', 'newOrder>DiscountPct'], formatter: '.lineTotal' }" />
+                <Button icon="sap-icon://delete" type="Transparent" tooltip="{i18n>removeItem}" press=".onRemoveItem" />
+              </cells>
+            </ColumnListItem>
+          </items>
+        </Table>
+      </VBox>
+    </f:content>
+
+    <f:footer>
+      <OverflowToolbar>
+        <Label text="{i18n>total}:" class="sapUiTinyMarginEnd" />
+        <ObjectNumber number="{newOrder>/totalText}" unit="USD" emphasized="true" class="sapMObjectNumberLarge" />
+        <ToolbarSpacer />
+        <Button id="saveButton" text="{i18n>save}" type="Emphasized" icon="sap-icon://save" press=".onSave" />
+        <Button text="{i18n>cancel}" type="Transparent" press=".onCancel" />
+      </OverflowToolbar>
+    </f:footer>
+  </f:DynamicPage>
+</mvc:View>

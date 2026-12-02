@@ -1,0 +1,12 @@
+<mvc:View
+  controllerName="vitorsantos.pedidos.controller.App"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns:f="sap.f"
+  displayBlock="true"
+  height="100%">
+  <f:FlexibleColumnLayout
+    id="fcl"
+    layout="{appView>/layout}"
+    backgroundDesign="Solid"
+    stateChange=".onStateChanged" />
+</mvc:View>

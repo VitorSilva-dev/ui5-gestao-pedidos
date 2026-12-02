@@ -1,0 +1,4 @@
+/* Ajustes mínimos — o visual vem do tema SAP Horizon */
+.sapMObjectNumberLarge .sapMObjectNumberText {
+  font-size: 1.5rem;
+}

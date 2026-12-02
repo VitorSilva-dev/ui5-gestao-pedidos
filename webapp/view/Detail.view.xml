@@ -1,0 +1,162 @@
+<mvc:View
+  controllerName="vitorsantos.pedidos.controller.Detail"
+  xmlns:mvc="sap.ui.core.mvc"
+  xmlns="sap.m"
+  xmlns:uxap="sap.uxap"
+  xmlns:form="sap.ui.layout.form"
+  xmlns:core="sap.ui.core">
+  <uxap:ObjectPageLayout
+    id="objectPage"
+    showTitleInHeaderContent="true"
+    upperCaseAnchorBar="false"
+    busyIndicatorDelay="0">
+
+    <uxap:headerTitle>
+      <uxap:ObjectPageDynamicHeaderTitle>
+        <uxap:heading>
+          <Title text="{i18n>colOrder} {OrderID}" wrapping="true" />
+        </uxap:heading>
+        <uxap:expandedContent>
+          <Text text="{Customer/CompanyName}" />
+        </uxap:expandedContent>
+        <uxap:snappedContent>
+          <Text text="{Customer/CompanyName}" />
+        </uxap:snappedContent>
+        <uxap:navigationActions>
+          <OverflowToolbarButton
+            type="Transparent"
+            icon="{= ${appView>/fullScreen} ? 'sap-icon://exit-full-screen' : 'sap-icon://full-screen' }"
+            tooltip="{= ${appView>/fullScreen} ? ${i18n>exitFullScreen} : ${i18n>fullScreen} }"
+            visible="{= !${device>/system/phone} }"
+            press=".onToggleFullScreen" />
+          <OverflowToolbarButton
+            type="Transparent"
+            icon="sap-icon://decline"
+            tooltip="{i18n>close}"
+            press=".onClose" />
+        </uxap:navigationActions>
+      </uxap:ObjectPageDynamicHeaderTitle>
+    </uxap:headerTitle>
+
+    <uxap:headerContent>
+      <FlexBox wrap="Wrap" alignItems="Start">
+        <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+          <Label text="{i18n>colStatus}" />
+          <ObjectStatus
+            class="sapMObjectStatusLarge"
+            inverted="true"
+            text="{ parts: ['ShippedDate', 'RequiredDate'], formatter: '.formatter.statusText' }"
+            state="{ parts: ['ShippedDate', 'RequiredDate'], formatter: '.formatter.statusState' }" />
+        </VBox>
+        <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+          <Label text="{i18n>total}" />
+          <ObjectNumber
+            class="sapMObjectNumberLarge"
+            number="{detailView>/total}"
+            unit="USD"
+            emphasized="true" />
+        </VBox>
+        <VBox class="sapUiMediumMarginEnd sapUiSmallMarginBottom">
+          <Label text="{i18n>seller}" />
+          <Text text="{Employee/FirstName} {Employee/LastName}" />
+          <Label text="{i18n>shipper}" class="sapUiTinyMarginTop" />
+          <Text text="{Shipper/CompanyName}" />
+        </VBox>
+        <VBox class="sapUiSmallMarginBottom">
+          <Label text="{i18n>freight}" />
+          <ObjectNumber number="{ path: 'Freight', formatter: '.formatter.amount' }" unit="USD" />
+        </VBox>
+      </FlexBox>
+    </uxap:headerContent>
+
+    <uxap:sections>
+      <!-- Itens do pedido -->
+      <uxap:ObjectPageSection title="{i18n>sectionItems}" titleUppercase="false">
+        <uxap:subSections>
+          <uxap:ObjectPageSubSection>
+            <Table
+              id="itemsTable"
+              updateFinished=".onItemsUpdated"
+              items="{Order_Details}">
+              <columns>
+                <Column><Text text="{i18n>colProduct}" /></Column>
+                <Column hAlign="End" width="5rem"><Text text="{i18n>colQuantity}" /></Column>
+                <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colUnitPrice}" /></Column>
+                <Column hAlign="End" minScreenWidth="Tablet" demandPopin="true"><Text text="{i18n>colDiscount}" /></Column>
+                <Column hAlign="End"><Text text="{i18n>colSubtotal}" /></Column>
+              </columns>
+              <items>
+                <ColumnListItem>
+                  <cells>
+                    <ObjectIdentifier title="{Product/ProductName}" text="{Product/QuantityPerUnit}" />
+                    <Text text="{Quantity}" />
+                    <ObjectNumber number="{ path: 'UnitPrice', formatter: '.formatter.amount' }" unit="USD" />
+                    <Text text="{ path: 'Discount', formatter: '.formatter.percent' }" />
+                    <ObjectNumber
+                      emphasized="true"
+                      number="{ parts: ['UnitPrice', 'Quantity', 'Discount'], formatter: '.formatter.lineTotal' }"
+                      unit="USD" />
+                  </cells>
+                </ColumnListItem>
+              </items>
+            </Table>
+          </uxap:ObjectPageSubSection>
+        </uxap:subSections>
+      </uxap:ObjectPageSection>
+
+      <!-- Entrega -->
+      <uxap:ObjectPageSection title="{i18n>sectionShipping}" titleUppercase="false">
+        <uxap:subSections>
+          <uxap:ObjectPageSubSection>
+            <form:SimpleForm editable="false" layout="ColumnLayout" columnsM="2" columnsL="2" columnsXL="2">
+              <form:content>
+                <core:Title />
+                <Label text="{i18n>shipName}" />
+                <Text text="{ShipName}" />
+                <Label text="{i18n>shipAddress}" />
+                <Text text="{ShipAddress}" />
+                <Label text="{i18n>shipCity}" />
+                <Text text="{ShipCity} {ShipPostalCode}" />
+                <Label text="{i18n>shipCountry}" />
+                <Text text="{ShipCountry}" />
+                <core:Title />
+                <Label text="{i18n>orderDate}" />
+                <Text text="{ path: 'OrderDate', type: 'sap.ui.model.odata.type.DateTime', constraints: { displayFormat: 'Date' }, formatOptions: { style: 'long' } }" />
+                <Label text="{i18n>requiredDate}" />
+                <Text text="{ path: 'RequiredDate', type: 'sap.ui.model.odata.type.DateTime', constraints: { displayFormat: 'Date' }, formatOptions: { style: 'long' } }" />
+                <Label text="{i18n>shippedDate}" />
+                <Text text="{= ${ShippedDate} ? ${ path: 'ShippedDate', type: 'sap.ui.model.odata.type.DateTime', constraints: { displayFormat: 'Date' }, formatOptions: { style: 'long' } } : ${i18n>notShipped} }" />
+              </form:content>
+            </form:SimpleForm>
+          </uxap:ObjectPageSubSection>
+        </uxap:subSections>
+      </uxap:ObjectPageSection>
+
+      <!-- Cliente -->
+      <uxap:ObjectPageSection title="{i18n>sectionCustomer}" titleUppercase="false">
+        <uxap:subSections>
+          <uxap:ObjectPageSubSection>
+            <form:SimpleForm editable="false" layout="ColumnLayout" columnsM="2" columnsL="2" columnsXL="2">
+              <form:content>
+                <core:Title />
+                <Label text="{i18n>colCustomer}" />
+                <Text text="{Customer/CompanyName}" />
+                <Label text="{i18n>contactName}" />
+                <Text text="{Customer/ContactName}" />
+                <Label text="{i18n>contactTitle}" />
+                <Text text="{Customer/ContactTitle}" />
+                <core:Title />
+                <Label text="{i18n>phone}" />
+                <Text text="{Customer/Phone}" />
+                <Label text="{i18n>shipCity}" />
+                <Text text="{Customer/City}" />
+                <Label text="{i18n>shipCountry}" />
+                <Text text="{Customer/Country}" />
+              </form:content>
+            </form:SimpleForm>
+          </uxap:ObjectPageSubSection>
+        </uxap:subSections>
+      </uxap:ObjectPageSection>
+    </uxap:sections>
+  </uxap:ObjectPageLayout>
+</mvc:View>
