@@ -1,11 +1,13 @@
 # Gestão de Pedidos · SAP UI5
 
+🇺🇸 [Read in English](README.en.md)
+
 App **SAP UI5 / Fiori** no padrão *list-detail* com `FlexibleColumnLayout` para **consultar e cadastrar pedidos**
 sobre o serviço **OData V2 Northwind**. Roda 100% no navegador: um **MockServer** responde às chamadas OData com o
 `$metadata` e dados reais do Northwind salvos no projeto. Por isso há uma demo ao vivo no GitHub Pages,
 sem backend.
 
-**🔗 Demo:** https://vitorsilva-dev.github.io/ui5-gestao-pedidos/
+**🔗 Demo:** https://vitorsilva-dev.github.io/ui5-gestao-pedidos/ (em inglês: [`?sap-ui-language=en`](https://vitorsilva-dev.github.io/ui5-gestao-pedidos/?sap-ui-language=en))
 <!-- Adicione aqui um print ou GIF do app: ![Gestão de Pedidos](docs/screenshot.png) -->
 
 ## Funcionalidades
@@ -18,7 +20,7 @@ sem backend.
 - **Total do pedido** calculado a partir dos itens (preço × qtd × desconto)
 - **Roteamento** com URL própria por pedido (`#/pedido/11077`) e volta à lista quando o ID não existe
 - **Tela cheia** do detalhe e layout responsivo (pop-in de colunas no celular)
-- **Tema claro/escuro** (SAP Horizon), **i18n** e formatação de datas e números em pt-BR
+- **Tema claro/escuro** (SAP Horizon) e **dois idiomas** (português e inglês), com datas e números no formato de cada um
 - **Cadastro de pedido** (`#/novo`):
   - cliente (busca com país), vendedor, transportadora, datas e frete
   - endereço de entrega **preenchido a partir do cliente** (editável)
@@ -28,13 +30,19 @@ sem backend.
   - gravação via **OData `create` (POST)**: primeiro o cabeçalho (o backend gera o `OrderID`), depois os itens
   - aviso ao descartar um rascunho e navegação para o pedido criado
 - Pedidos cadastrados ficam salvos no navegador (`localStorage`), e o botão ↺ restaura os dados originais
-- **Testes unitários** QUnit para os formatters e para as regras de validação do cadastro
+- **Testes unitários** QUnit para os formatters, as regras de validação do cadastro e a busca (28 testes)
 
 ## Tecnologias e conceitos
 
 `OpenUI5 1.148 (LTS)` · `MVC + XML Views` · `OData V2 ($expand, $inlinecount, create/POST)` · `sap.f.FlexibleColumnLayout` ·
 `sap.f.routing.Router` · `sap.uxap.ObjectPageLayout` · `MockServer` · `JSONModel` · `ResourceModel (i18n)` ·
 `Formatters` · `Validação de formulário` · `MessageBox / MessageToast` · `QUnit`
+
+## Idiomas
+
+O app segue o idioma do navegador: português para quem usa português, inglês para os demais. Para escolher, acrescente
+`?sap-ui-language=pt` ou `?sap-ui-language=en` ao endereço. Os textos ficam em `webapp/i18n/i18n.properties`
+(inglês, padrão) e `webapp/i18n/i18n_pt.properties`. Os dados de exemplo vêm do Northwind, então estão em inglês.
 
 ## Estrutura
 
@@ -47,7 +55,8 @@ webapp/
 ├── view/                   # App, List (DynamicPage + Table), Detail (ObjectPage), Create (formulário)
 ├── model/formatter.js      # status, valores, percentuais
 ├── model/orderValidator.js # regras do cadastro + conversão para payload OData
-├── i18n/i18n.properties
+├── model/search.js         # busca tolerante da lista
+├── i18n/                   # i18n.properties (inglês) e i18n_pt.properties (português)
 ├── localService/
 │   ├── mockserver.js       # OData V2 simulado + IDs sequenciais + persistência local
 │   ├── metadata.xml        # $metadata do Northwind
@@ -90,10 +99,13 @@ Também dá para usar a extensão **Live Server** do VS Code. Parâmetro opciona
 
 1. Crie o repositório `ui5-gestao-pedidos` e envie os arquivos.
 2. Em **Settings → Pages**, escolha a branch `main` e a pasta `/ (root)`.
-3. O `index.html` da raiz redireciona para `webapp/index.html`.
+3. O `index.html` da raiz redireciona para `webapp/index.html` (mantendo parâmetros como `?sap-ui-language=en`).
 
 ## Próximos passos
 
 - Testes de integração com **OPA5** (lista → cadastro → detalhe)
 - Edição e cancelamento de pedidos (`update` / `remove`)
-- Versão com **SAP CAP** como backend real (OData V4) e **Fiori Elements**
+
+## Como foi feito
+
+Desenvolvido com apoio do Claude (assistente de IA da Anthropic), com revisão e aprovação minhas.
