@@ -2,6 +2,10 @@
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8" />
+  <script>
+    // Mantém parâmetros como ?sap-ui-language=en ao redirecionar
+    location.replace("webapp/index.html" + location.search + location.hash);
+  </script>
   <meta http-equiv="refresh" content="0; url=webapp/index.html" />
   <title>Gestão de Pedidos · SAP UI5</title>
 </head>

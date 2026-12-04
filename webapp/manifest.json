@@ -6,7 +6,8 @@
     "i18n": {
       "bundleName": "vitorsantos.pedidos.i18n.i18n",
       "supportedLocales": [
-        ""
+        "",
+        "pt"
       ],
       "fallbackLocale": ""
     },
@@ -58,7 +59,8 @@
         "settings": {
           "bundleName": "vitorsantos.pedidos.i18n.i18n",
           "supportedLocales": [
-            ""
+            "",
+            "pt"
           ],
           "fallbackLocale": ""
         }
